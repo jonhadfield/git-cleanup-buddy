@@ -87,7 +87,8 @@ func (c *Client) GetCurrentBranch() (string, error) {
 func (c *Client) GetMergedBranches(baseBranch string) ([]string, error) {
 	output, err := c.execGit("branch", "--merged", baseBranch, "--format=%(refname:short)")
 	if err != nil {
-		return nil, fmt.Errorf("failed to get merged branches: %w", err)
+		// If the base branch doesn't exist, return empty list (no merged branches)
+		return []string{}, nil
 	}
 
 	lines := strings.Split(strings.TrimSpace(output), "\n")

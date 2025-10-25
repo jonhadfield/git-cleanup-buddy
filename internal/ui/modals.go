@@ -21,16 +21,17 @@ func (a *App) closeModal() {
 		a.pages.RemovePage("modal")
 		a.pages.SwitchToPage("main")
 
-		// Set focus on mainFlex first (which is the focusable container)
-		// This ensures the flex receives input and can delegate to children
-		a.tviewApp.SetFocus(a.mainFlex)
+		// Handle pending branch removal directly (no queueing)
+		pendingBranch := a.pendingBranchRemoval
+		a.pendingBranchRemoval = "" // Clear it now
 
-		// Queue an update to set focus on the actual target primitive
-		a.tviewApp.QueueUpdateDraw(func() {
-			// Now focus the saved element (table or sidebar)
-			a.tviewApp.SetFocus(savedFocus)
-			a.updateFooter()
-		})
+		if pendingBranch != "" {
+			a.removeBranchFromView(pendingBranch)
+		}
+
+		// Restore focus directly
+		a.tviewApp.SetFocus(savedFocus)
+		a.updateFooter()
 	} else {
 		a.pages.RemovePage("modal")
 	}
@@ -49,7 +50,6 @@ func (a *App) ShowConfirmationModal(title, message string, onConfirm func()) {
 		AddButtons([]string{"Yes", "No"}).
 		SetDoneFunc(func(buttonIndex int, buttonLabel string) {
 			// Call callback first, then close modal
-			// This ensures nested modals (like success) don't save wrong focus
 			if buttonLabel == "Yes" && onConfirm != nil {
 				onConfirm()
 			}

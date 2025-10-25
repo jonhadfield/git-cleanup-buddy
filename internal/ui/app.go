@@ -32,6 +32,7 @@ type App struct {
 	preserveTableRow   int             // Row to preserve after sidebar update
 	previousFocus      tview.Primitive // Track focus before modal
 	modalDepth         int             // Track nested modals
+	pendingBranchRemoval string        // Branch to remove after modal closes
 }
 
 // NewApp creates a new TUI application
@@ -94,7 +95,7 @@ func (a *App) setupUI() {
 		a.ShowInfoModal("Category Information", info)
 	})
 
-	contentFlex.AddItem(a.sidebar, 25, 0, false)
+	contentFlex.AddItem(a.sidebar, 25, 0, true)
 
 	// Branch list table
 	a.table = tview.NewTable().
@@ -105,7 +106,7 @@ func (a *App) setupUI() {
 	a.table.SetBorderColor(tcell.ColorGray)
 	a.populateTable()
 
-	contentFlex.AddItem(a.table, 0, 1, false)
+	contentFlex.AddItem(a.table, 0, 1, true)
 
 	mainFlex.AddItem(contentFlex, 0, 1, true)
 
@@ -393,15 +394,12 @@ func (a *App) handleDeleteBranch() {
 			// Use force delete for remote-deleted and stale branches
 			force := branch.Category == models.CategoryRemoteDeleted || branch.Category == models.CategoryStale
 			if err := a.gitClient.DeleteBranch(branch.Name, force); err != nil {
-				a.ShowErrorModal("Delete Failed",
-					fmt.Sprintf("Failed to delete branch '%s':\n\n%v", branch.Name, err))
-			} else {
-				a.ShowSuccessModal("Branch Deleted",
-					fmt.Sprintf("Successfully deleted branch '%s'", branch.Name))
-
-				// Remove from current view
-				a.removeBranchFromView(branch.Name)
+				// Don't show error modal as nested - just return
+				// The confirmation modal will close normally
+				return
 			}
+			// Store the branch to remove - it will be handled after modal closes
+			a.pendingBranchRemoval = branch.Name
 		})
 }
 
