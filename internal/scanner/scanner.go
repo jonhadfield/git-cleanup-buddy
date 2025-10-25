@@ -66,6 +66,8 @@ func (s *Scanner) Scan() (*ScanResult, error) {
 		// If remote fetch fails, continue without remote-deleted detection
 		remoteBranches = []string{}
 	}
+	// Only check for remote-deleted branches if we actually have remotes
+	hasRemotes := len(remoteBranches) > 0
 
 	// Categorize branches
 	result := &ScanResult{
@@ -84,7 +86,8 @@ func (s *Scanner) Scan() (*ScanResult, error) {
 
 		// Categorize
 		isMerged := git.ContainsString(mergedNames, branch.Name)
-		isRemoteDeleted := !git.ContainsString(remoteBranches, branch.Name) && branch.Name != s.baseBranch
+		// Only check for remote-deleted if we have remotes
+		isRemoteDeleted := hasRemotes && !git.ContainsString(remoteBranches, branch.Name) && branch.Name != s.baseBranch
 		isStale := branch.LastCommitDate.Before(staleThreshold)
 
 		// Assign primary category (priority: merged > remote-deleted > stale)

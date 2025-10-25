@@ -197,6 +197,15 @@ func (a *App) populateTable() {
 	// Clear existing content
 	a.table.Clear()
 
+	// If no branches match, show a message instead of empty table
+	if len(a.filteredBranches) == 0 {
+		messageCell := tview.NewTableCell(fmt.Sprintf("No branches in %s category", a.currentCategory.String())).
+			SetTextColor(tcell.ColorGray).
+			SetAlign(tview.AlignCenter)
+		a.table.SetCell(0, 0, messageCell)
+		return
+	}
+
 	// Add header row
 	headers := []string{"☐", "Branch Name", "Last Updated", "Author", "Message"}
 	for col, header := range headers {
