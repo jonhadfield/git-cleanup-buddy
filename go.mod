@@ -1,6 +1,6 @@
 module github.com/hadfielj/git-cleanup-buddy
 
-go 1.24.4
+go 1.25.0
 
 require (
 	github.com/gdamore/tcell/v2 v2.8.1
@@ -14,5 +14,5 @@ require (
 	github.com/rivo/uniseg v0.4.7 // indirect
 	golang.org/x/sys v0.29.0 // indirect
 	golang.org/x/term v0.28.0 // indirect
-	golang.org/x/text v0.21.0 // indirect
+	golang.org/x/text v0.39.0 // indirect
 )
